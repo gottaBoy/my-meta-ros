@@ -1,0 +1,21 @@
+header:
+  version: 14
+
+machine: qemuarm64
+distro: poky
+target: my-autodrive-base-image
+
+repos:
+  my-meta-ros:
+    layers:
+      meta-my-autodrive:
+
+local_conf_header:
+  base: |
+    CONF_VERSION = "2"
+    PACKAGE_CLASSES = "package_rpm"
+    INIT_MANAGER = "systemd"
+    EXTRA_IMAGE_FEATURES += "ssh-server-openssh"
+    INHERIT += "buildhistory"
+    BUILDHISTORY_COMMIT = "0"
+    MY_AUTODRIVE_PRODUCT ?= "base"

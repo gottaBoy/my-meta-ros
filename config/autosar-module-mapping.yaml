@@ -1,0 +1,368 @@
+schema: 1
+as_of: "2026-08-08"
+reference_release: AUTOSAR R25-11
+intent: capability benchmark for an AI-native SDV, autonomous-driving and embodied-intelligence platform
+
+mapping_policy:
+  compliance_claim: false
+  principles:
+    - AUTOSAR is a vehicle-grade platform capability baseline, not the complete target architecture.
+    - A mapping indicates functional relationship, not API, behavioral or certification equivalence.
+    - ROS 2 and DDS require governed adapters when crossing an AUTOSAR service boundary.
+    - AI models and agents remain outside the deterministic actuator path.
+    - Safety-critical vehicle control terminates at a Classic AUTOSAR or equivalent safety island.
+  classifications:
+    direct-capability: a close platform-service analogue exists, but conformance still requires a qualified AUTOSAR implementation
+    adapter-required: the capability overlaps but needs an explicit protocol, semantic or lifecycle adapter
+    adaptive-application: an application hosted above Adaptive-style platform services, not a Functional Cluster
+    classic-safety-island: a safety-boundary capability assigned primarily to Classic AUTOSAR or an equivalent safety MCU
+    outside-autosar: a cloud, engineering, data or AI lifecycle capability outside the in-vehicle AUTOSAR platform scope
+  ai_age_roles:
+    vehicle-platform: deterministic and governable vehicle software foundation
+    data-flywheel: collection, governance, replay and continuous improvement
+    ai-runtime: model execution, acceleration and runtime assurance
+    autonomous-system: perception, planning, control and minimum-risk behavior
+    embodied-agent: semantic planning and constrained skill orchestration
+    engineering-governance: lifecycle, evidence, security and release governance
+
+modules:
+  CLD-DEVSECOPS:
+    classification: outside-autosar
+    ai_age_role: engineering-governance
+    adaptive_clusters: []
+    classic_modules: []
+    foundation_or_protocols: [AUTOSAR methodology, ARXML exchange, SBOM, SLSA]
+    gaps: [AUTOSAR does not define the complete cloud CI/CD and AI release factory]
+    replacement_strategy: retain as the engineering control plane and import AUTOSAR artifacts through governed pipelines
+    rationale: build, provenance and release orchestration are off-board engineering capabilities
+
+  CLD-ARTIFACT-REGISTRY:
+    classification: outside-autosar
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Update and Configuration Management]
+    classic_modules: []
+    foundation_or_protocols: [OCI, Uptane, TUF, SBOM]
+    gaps: [AUTOSAR specifies vehicle update behavior but not a complete multi-artifact cloud registry]
+    replacement_strategy: keep the registry and publish signed manifests consumable by UCM-compatible update clients
+    rationale: system images, containers, models, maps and calibration artifacts need a fleet-scale off-board store
+
+  CLD-OTA-FLEET:
+    classification: outside-autosar
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Update and Configuration Management]
+    classic_modules: []
+    foundation_or_protocols: [Uptane, TUF, RAUC, Eclipse hawkBit]
+    gaps: [campaign targeting, fleet policy and recall workflows are outside the in-vehicle UCM scope]
+    replacement_strategy: expose a stable campaign API and adapt its vehicle client to UCM or the selected OTA implementation
+    rationale: fleet campaign management is a cloud control-plane capability
+
+  CLD-DATA-PLATFORM:
+    classification: outside-autosar
+    ai_age_role: data-flywheel
+    adaptive_clusters: [Persistency]
+    classic_modules: []
+    foundation_or_protocols: [VSS, object storage, data catalog, privacy policy]
+    gaps: [dataset lineage, labeling, retention and training-data governance are not AUTOSAR platform services]
+    replacement_strategy: retain as the data plane and standardize vehicle ingestion contracts independently of the AUTOSAR vendor
+    rationale: autonomous-driving data lifecycle is an off-board AI platform concern
+
+  CLD-FLEET-OBSERVABILITY:
+    classification: outside-autosar
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Log and Trace, Diagnostics, Platform Health Management]
+    classic_modules: [Dem]
+    foundation_or_protocols: [OpenTelemetry, SOVD, DLT]
+    gaps: [cross-fleet correlation, long-term analytics and operations workflows exceed vehicle-local services]
+    replacement_strategy: normalize vehicle logs, metrics, traces and diagnostic events at the cloud ingestion boundary
+    rationale: fleet-wide operations and incident response are off-board capabilities
+
+  CLD-SCENARIO-DIGITAL-TWIN:
+    classification: outside-autosar
+    ai_age_role: data-flywheel
+    adaptive_clusters: []
+    classic_modules: []
+    foundation_or_protocols: [OpenSCENARIO, OpenDRIVE, rosbag2, SIL, HIL]
+    gaps: [scenario mining, simulation campaigns and coverage analytics are not AUTOSAR runtime services]
+    replacement_strategy: preserve scenario interfaces and bind generated test evidence to AUTOSAR and non-AUTOSAR components
+    rationale: simulation and digital-twin verification run primarily in engineering and cloud environments
+
+  CLD-AI-LIFECYCLE:
+    classification: outside-autosar
+    ai_age_role: data-flywheel
+    adaptive_clusters: [Update and Configuration Management, Cryptography]
+    classic_modules: []
+    foundation_or_protocols: [ONNX, MLflow-compatible registry, model signing, model cards]
+    gaps: [training, evaluation, drift analysis and model promotion are outside AUTOSAR]
+    replacement_strategy: keep an independent model control plane and deliver signed model artifacts through governed UCM-compatible channels
+    rationale: AI lifecycle management is a new SDV capability beyond the AUTOSAR vehicle platform
+
+  CLD-COMPLIANCE-EVIDENCE:
+    classification: outside-autosar
+    ai_age_role: engineering-governance
+    adaptive_clusters: []
+    classic_modules: []
+    foundation_or_protocols: [ISO 26262, ISO 21448, ISO/SAE 21434, ASPICE, China GB evidence]
+    gaps: [AUTOSAR artifacts are inputs to assurance but do not constitute the complete safety, cyber or regulatory case]
+    replacement_strategy: retain a standard-neutral evidence graph linked to requirements, tests, binaries, models and releases
+    rationale: compliance evidence spans organizational processes and multiple standards
+
+  CON-TIME-SYNC:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Time Synchronization]
+    classic_modules: [StbM, CanTSyn, EthTSyn]
+    foundation_or_protocols: [PTP, gPTP, GNSS PPS]
+    gaps: [sensor timestamp quality, calibration and AI replay semantics need project-specific contracts]
+    replacement_strategy: wrap Linux PTP and GNSS services behind a time-quality API replaceable by AUTOSAR Time Synchronization
+
+  CON-INVEH-NETWORK:
+    classification: adapter-required
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Communication Management, Network Management]
+    classic_modules: [ComM, Nm, CanSM, EthSM, COM, PduR, CanIf, EthIf]
+    foundation_or_protocols: [CAN FD, Automotive Ethernet, VLAN, TSN]
+    gaps: [Linux networking alone lacks AUTOSAR ECU and network state semantics]
+    replacement_strategy: isolate bus drivers and network policy behind service and signal gateways
+
+  CON-ROS2-DDS:
+    classification: adapter-required
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Communication Management]
+    classic_modules: []
+    foundation_or_protocols: [ROS 2, DDS, DDS Security, ara::com]
+    gaps: [ROS 2 lifecycle, discovery and type semantics are not identical to ara::com]
+    replacement_strategy: define versioned IDL and QoS contracts plus an ara::com to DDS bridge at the platform boundary
+
+  CON-SERVICE-GATEWAY:
+    classification: adapter-required
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Communication Management, Identity and Access Management]
+    classic_modules: [SoAd, TcpIp, PduR]
+    foundation_or_protocols: [SOME/IP, DDS, ara::com, service discovery]
+    gaps: [service identity, error model, lifecycle and access policy differ across stacks]
+    replacement_strategy: maintain a generated facade with explicit type, version, QoS and authorization mappings
+
+  CON-VEHICLE-DATA-BROKER:
+    classification: adapter-required
+    ai_age_role: data-flywheel
+    adaptive_clusters: [Communication Management, Persistency, Identity and Access Management]
+    classic_modules: [COM, PduR]
+    foundation_or_protocols: [COVESA VSS, KUKSA.val, CAN database, ROS messages]
+    gaps: [AUTOSAR does not provide a complete VSS-style semantic vehicle data API]
+    replacement_strategy: keep a canonical signal model and generate adapters for AUTOSAR signals and services
+
+  CON-CLOUD-GATEWAY:
+    classification: adapter-required
+    ai_age_role: data-flywheel
+    adaptive_clusters: [Communication Management, Network Management, Cryptography, Identity and Access Management]
+    classic_modules: []
+    foundation_or_protocols: [MQTT, HTTPS, mTLS, store-and-forward]
+    gaps: [fleet protocols, intermittent connectivity and data policy are project-specific]
+    replacement_strategy: separate cloud protocol plugins from vehicle-local data, identity and network services
+
+  CON-DIAGNOSTICS:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Diagnostics]
+    classic_modules: [Dcm, Dem, DoIP]
+    foundation_or_protocols: [UDS, DoIP, SOVD]
+    gaps: [AI model health, data-quality faults and cross-domain root cause require additional diagnostic schemas]
+    replacement_strategy: use a stable diagnostic facade and translate AI-native health events into governed DTC and SOVD resources
+
+  CON-V2X:
+    classification: adaptive-application
+    ai_age_role: autonomous-system
+    adaptive_clusters: [Communication Management, Cryptography, Time Synchronization]
+    classic_modules: [SecOC]
+    foundation_or_protocols: [C-V2X, ITS messages, PKI]
+    gaps: [cooperative perception confidence and fusion semantics sit above platform communication]
+    replacement_strategy: host V2X as an isolated application using standard communication, time and crypto services
+
+  CMP-BSP-HAL:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Operating System Interface, Hardware Acceleration Interface]
+    classic_modules: [MCAL, EcuAb]
+    foundation_or_protocols: [Linux kernel, device tree, vendor BSP, HSM, IOMMU]
+    gaps: [Jetson and Qualcomm accelerator and camera stacks are vendor-specific]
+    replacement_strategy: confine vendor dependencies to BSP and HAL layers with portable capability discovery above them
+
+  CMP-YOCTO-OS:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Operating System Interface, Execution Management]
+    classic_modules: [OS, EcuM]
+    foundation_or_protocols: [Yocto Project, OpenEmbedded, systemd, Linux security modules]
+    gaps: [a Yocto image is not an AUTOSAR Adaptive implementation or conformance claim]
+    replacement_strategy: preserve recipes and application contracts while allowing qualified Adaptive platform services to replace open implementations
+
+  CMP-EXECUTION-MANAGER:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Execution Management]
+    classic_modules: [EcuM, BswM, SchM]
+    foundation_or_protocols: [systemd, ROS 2 lifecycle, process manifests]
+    gaps: [systemd units do not provide AUTOSAR execution manifest semantics by themselves]
+    replacement_strategy: add a declarative execution manifest facade and keep applications independent of the process supervisor
+
+  CMP-UPDATE-MANAGER:
+    classification: direct-capability
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Update and Configuration Management]
+    classic_modules: []
+    foundation_or_protocols: [RAUC, OSTree, container registry, Uptane]
+    gaps: [coordinated system, application, model and calibration compatibility needs a higher-level release manifest]
+    replacement_strategy: expose update transactions and activation states through a UCM-aligned facade
+
+  CMP-PLATFORM-HEALTH:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Platform Health Management]
+    classic_modules: [WdgM, Dem]
+    foundation_or_protocols: [systemd watchdog, ROS diagnostics, cgroups, safety heartbeat]
+    gaps: [AI deadline, OOD, sensor-quality and resource degradation require additional supervision rules]
+    replacement_strategy: implement a policy-driven health facade with adapters to PHM or the selected safety monitor
+
+  CMP-IDENTITY-CRYPTO:
+    classification: direct-capability
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Cryptography, Identity and Access Management]
+    classic_modules: [Csm, Crypto, KeyM]
+    foundation_or_protocols: [TPM 2.0, HSM, PKCS#11, mTLS, measured boot]
+    gaps: [workload identity and model provenance need policies beyond basic key operations]
+    replacement_strategy: centralize identity, authorization and key APIs and bind implementations to available HSM or AUTOSAR services
+
+  CMP-CONTAINER-RUNTIME:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Container Management, Execution Management, Update and Configuration Management]
+    classic_modules: []
+    foundation_or_protocols: [OCI, containerd, Kanto, cgroups, namespaces]
+    gaps: [generic OCI orchestration lacks vehicle mode, safety and release-manifest semantics]
+    replacement_strategy: place desired-state and policy control above a replaceable container runtime
+
+  CMP-RESOURCE-MANAGER:
+    classification: adapter-required
+    ai_age_role: ai-runtime
+    adaptive_clusters: [Execution Management, Platform Health Management]
+    classic_modules: [WdgM]
+    foundation_or_protocols: [cgroups, cpuset, Linux scheduling, thermal framework]
+    gaps: [GPU and NPU budgets, thermal degradation and mixed-criticality policies exceed standard process lifecycle management]
+    replacement_strategy: retain an AI-aware resource policy service and connect its health and lifecycle actions to EM and PHM
+
+  CMP-ACCELERATOR-RUNTIME:
+    classification: adaptive-application
+    ai_age_role: ai-runtime
+    adaptive_clusters: [Hardware Acceleration Interface, Platform Health Management]
+    classic_modules: []
+    foundation_or_protocols: [TensorRT, QNN, ONNX Runtime, CUDA]
+    gaps: [backend portability, model compatibility and inference telemetry are AI-specific]
+    replacement_strategy: define a backend-neutral inference provider API above vendor runtimes
+
+  CMP-MODEL-RUNTIME-API:
+    classification: adaptive-application
+    ai_age_role: ai-runtime
+    adaptive_clusters: [Cryptography, Persistency, Platform Health Management, Update and Configuration Management]
+    classic_modules: []
+    foundation_or_protocols: [ONNX, signed model manifest, OOD monitor, model policy]
+    gaps: [model selection, OOD handling, prompt policy and runtime assurance are outside AUTOSAR]
+    replacement_strategy: retain as an AI-native platform extension using standard crypto, update, health and storage services
+
+  CMP-PERSISTENCY:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [Persistency]
+    classic_modules: [NvM, MemIf]
+    foundation_or_protocols: [transactional store, schema migration, dm-crypt]
+    gaps: [large sensor datasets and model caches require separate data-plane storage]
+    replacement_strategy: use the platform service for governed state and a separate bounded store for bulk AI data
+
+  CMP-LOCAL-OBSERVABILITY:
+    classification: direct-capability
+    ai_age_role: engineering-governance
+    adaptive_clusters: [Log and Trace, Platform Health Management, Diagnostics]
+    classic_modules: [Dem]
+    foundation_or_protocols: [journald, DLT, OpenTelemetry, core dump]
+    gaps: [distributed ROS traces and AI inference metrics need correlation identifiers and richer schemas]
+    replacement_strategy: normalize local events behind a telemetry SDK and export to AUTOSAR or open backends
+
+  CTL-SAFETY-MCU-ADAPTER:
+    classification: classic-safety-island
+    ai_age_role: autonomous-system
+    adaptive_clusters: [Communication Management, Platform Health Management]
+    classic_modules: [EcuM, BswM, COM, PduR, CanIf, EthIf, E2E, SecOC, WdgM]
+    foundation_or_protocols: [CAN FD, Automotive Ethernet, safety heartbeat]
+    gaps: [the Linux HPC cannot replace final independent actuator supervision]
+    replacement_strategy: keep a narrow generated interface to a Classic AUTOSAR or equivalent safety MCU
+
+  CTL-VEHICLE-GATEWAY:
+    classification: adapter-required
+    ai_age_role: autonomous-system
+    adaptive_clusters: [Communication Management, Diagnostics, Identity and Access Management]
+    classic_modules: [COM, PduR, CanIf, EthIf, Dcm, Dem, E2E, SecOC]
+    foundation_or_protocols: [CAN database, SOME/IP, UDS, E2E profile]
+    gaps: [vehicle signal semantics and actuator limits are platform-specific]
+    replacement_strategy: make this the only Linux actuator gateway and generate protocol adapters from governed interface definitions
+
+  CTL-MODE-MANAGER:
+    classification: direct-capability
+    ai_age_role: vehicle-platform
+    adaptive_clusters: [State Management, Execution Management]
+    classic_modules: [EcuM, BswM, ComM]
+    foundation_or_protocols: [finite-state machine, ROS 2 lifecycle, vehicle mode contract]
+    gaps: [autonomy responsibility, remote operation and agent permission modes require product-specific states]
+    replacement_strategy: keep one authoritative vehicle mode model and adapt it to AUTOSAR State Management where present
+
+  CTL-COMMAND-ARBITER:
+    classification: classic-safety-island
+    ai_age_role: autonomous-system
+    adaptive_clusters: [State Management, Identity and Access Management]
+    classic_modules: [BswM, E2E, SecOC, WdgM]
+    foundation_or_protocols: [command lease, priority, deadline, policy engine]
+    gaps: [manual, remote, autonomy and agent arbitration is product-specific and safety-concept dependent]
+    replacement_strategy: split policy intent on the HPC from final deterministic arbitration on the safety MCU
+
+  CTL-SAFETY-SUPERVISOR:
+    classification: classic-safety-island
+    ai_age_role: autonomous-system
+    adaptive_clusters: [Platform Health Management, State Management]
+    classic_modules: [WdgM, Dem, EcuM, BswM, E2E]
+    foundation_or_protocols: [safety monitor, independent watchdog, fault containment]
+    gaps: [full behavior depends on the item definition, HARA and technical safety concept]
+    replacement_strategy: implement independent supervision on the safety island and mirror non-authoritative health state on the HPC
+
+  CTL-AUTONOMY-STACK:
+    classification: adaptive-application
+    ai_age_role: autonomous-system
+    adaptive_clusters: [Communication Management, Execution Management, Platform Health Management, Time Synchronization]
+    classic_modules: [E2E, WdgM]
+    foundation_or_protocols: [Autoware, ROS 2, perception, prediction, planning, control]
+    gaps: [the autonomy algorithm stack is not an AUTOSAR Functional Cluster and needs SOTIF and AI assurance]
+    replacement_strategy: host as replaceable applications above stable platform APIs with a safety-island command boundary
+
+  CTL-MINIMAL-RISK-MANEUVER:
+    classification: classic-safety-island
+    ai_age_role: autonomous-system
+    adaptive_clusters: [State Management, Platform Health Management]
+    classic_modules: [BswM, WdgM, Dem, E2E]
+    foundation_or_protocols: [degradation policy, fallback trajectory, emergency stop]
+    gaps: [MRM logic is vehicle, ODD and safety-concept specific]
+    replacement_strategy: calculate rich fallback intent on the HPC while retaining an independently executable safe fallback on the MCU
+
+  CTL-ROBOT-SKILLS:
+    classification: adaptive-application
+    ai_age_role: embodied-agent
+    adaptive_clusters: [Communication Management, Execution Management, Platform Health Management]
+    classic_modules: []
+    foundation_or_protocols: [ROS 2 actions, MoveIt 2, Nav2, Kompass, ros2_control]
+    gaps: [semantic skills, cancellation and compensation are embodied-intelligence application semantics]
+    replacement_strategy: expose typed, bounded and testable skills above stable platform APIs
+
+  CTL-AGENT-GATEWAY:
+    classification: adaptive-application
+    ai_age_role: embodied-agent
+    adaptive_clusters: [Identity and Access Management, Communication Management, Log and Trace]
+    classic_modules: []
+    foundation_or_protocols: [EMOS, EmbodiedAgents, policy engine, audit log]
+    gaps: [LLM planning, prompt defenses, human approval and tool authorization are outside AUTOSAR]
+    replacement_strategy: retain as an AI-native policy boundary that can only call whitelisted skills and never raw actuators

@@ -1,0 +1,11 @@
+header:
+  version: 14
+
+repos:
+  meta-rauc:
+    url: https://github.com/rauc/meta-rauc.git
+    branch: kirkstone
+
+local_conf_header:
+  ota: |
+    IMAGE_INSTALL:append = " rauc"

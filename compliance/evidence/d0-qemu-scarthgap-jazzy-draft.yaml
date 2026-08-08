@@ -1,0 +1,47 @@
+release_id: d0-qemu-scarthgap-jazzy-draft
+product: base
+release: scarthgap-jazzy
+machine: qemuarm64
+approval_status: draft
+
+configuration:
+  source_manifest: artifact://pending/source-manifest
+  build_manifest: artifact://pending/build-manifest
+  product_configuration: artifact://pending/product-configuration
+
+supply_chain:
+  sbom: artifact://pending/sbom
+  cve_report: artifact://pending/cve-report
+  license_manifest: artifact://pending/license-manifest
+  build_provenance: artifact://pending/build-provenance
+
+assurance_cases:
+  cybersecurity_case: artifact://pending/cybersecurity-case
+  ota_case: artifact://pending/ota-case
+  data_compliance_case: not-applicable
+  functional_safety_case: not-applicable
+  sotif_case: not-applicable
+  ai_safety_case: not-applicable
+
+verification:
+  test_report: artifact://pending/test-report
+  hardware_test_report: not-applicable
+  ota_test_report: artifact://pending/ota-test-report
+  recorder_test_report: not-applicable
+
+release_gates:
+  G-PROCESS: pending
+  G-REQ-TRACE: pending
+  G-BUILD-REPRO: pending
+  G-SUPPLY-CHAIN: pending
+  G-CYBER: pending
+  G-OTA: pending
+  G-RELEASE: pending
+
+open_risks:
+  - id: RISK-D0-001
+    description: No Yocto image has been built in the current 40 GiB WSL2 environment.
+    disposition: keep release in draft state
+
+waivers: []
+approvals: []

@@ -1,0 +1,351 @@
+schema: 1
+as_of: "2026-08-08"
+jurisdiction: CN
+purpose: engineering evidence planning; not a certification statement
+
+standards:
+  GB-44495-2024:
+    title: 汽车整车信息安全技术要求
+    category: mandatory-national-standard
+    status: effective
+    effective_date: "2026-01-01"
+    products: [l2-data, l4-autonomy, embodied]
+    gates: [G-REQ-TRACE, G-CYBER, G-SUPPLY-CHAIN, G-RELEASE]
+    evidence_families:
+      - cybersecurity-management
+      - threat-analysis-and-risk-assessment
+      - security-design-and-verification
+      - vulnerability-and-incident-management
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-44496-2024:
+    title: 汽车软件升级通用技术要求
+    category: mandatory-national-standard
+    status: effective
+    effective_date: "2026-01-01"
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-REQ-TRACE, G-OTA, G-SUPPLY-CHAIN, G-RELEASE]
+    evidence_families:
+      - software-update-management
+      - compatibility-and-precondition-analysis
+      - signed-update-and-installation-records
+      - failure-recovery-and-version-traceability
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-44497-2024:
+    title: 智能网联汽车 自动驾驶数据记录系统
+    category: mandatory-national-standard
+    status: effective
+    effective_date: "2026-01-01"
+    products: [l4-autonomy]
+    gates: [G-REQ-TRACE, G-AD-RECORDER, G-DATA, G-RELEASE]
+    evidence_families:
+      - recorder-signal-and-event-definition
+      - timestamp-integrity-and-retention
+      - readout-and-verification-tests
+      - privacy-and-access-control
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-T-34590-2022:
+    title: 道路车辆 功能安全系列
+    category: recommended-national-standard
+    status: effective
+    products: [l4-autonomy]
+    gates: [G-REQ-TRACE, G-FUSA, G-RELEASE]
+    evidence_families:
+      - safety-plan-and-safety-case
+      - hara-and-safety-goals
+      - functional-and-technical-safety-concepts
+      - verification-validation-and-configuration-management
+    clause_mapping: project-tailoring-required
+
+  GB-T-43267-2023:
+    title: 道路车辆 预期功能安全
+    category: recommended-national-standard
+    status: effective
+    products: [l4-autonomy, embodied]
+    gates: [G-REQ-TRACE, G-SOTIF, G-AI, G-RELEASE]
+    evidence_families:
+      - intended-functionality-analysis
+      - triggering-condition-and-scenario-analysis
+      - unknown-unsafe-scenario-reduction
+      - validation-coverage-and-residual-risk
+    clause_mapping: project-tailoring-required
+
+  GB-T-44721-2024:
+    title: 智能网联汽车 自动驾驶系统通用技术要求
+    category: recommended-national-standard
+    status: effective
+    effective_date: "2025-04-01"
+    products: [l4-autonomy]
+    gates: [G-REQ-TRACE, G-FUSA, G-SOTIF, G-AD-RECORDER, G-RELEASE]
+    evidence_families:
+      - odd-and-system-boundary
+      - dynamic-driving-task-and-fallback
+      - hmi-and-driver-interaction
+      - system-verification-and-test
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-T-40429-2021:
+    title: 汽车驾驶自动化分级
+    category: recommended-national-standard
+    status: effective
+    products: [l2-data, l4-autonomy]
+    gates: [G-REQ-TRACE]
+    evidence_families:
+      - automation-level-definition
+      - driver-system-responsibility-boundary
+    clause_mapping: project-definition-required
+
+  GB-T-40861-2021:
+    title: 汽车信息安全通用技术要求
+    category: recommended-national-standard
+    status: effective
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-CYBER, G-RELEASE]
+    evidence_families:
+      - vehicle-cybersecurity-controls
+      - security-testing
+    clause_mapping: project-tailoring-required
+
+  GB-T-41871-2022:
+    title: 信息安全技术 汽车数据处理安全要求
+    category: recommended-national-standard
+    status: effective
+    effective_date: "2023-05-01"
+    products: [l2-data, l4-autonomy, embodied]
+    gates: [G-DATA, G-CYBER, G-RELEASE]
+    evidence_families:
+      - data-classification-and-minimization
+      - consent-notice-and-purpose-control
+      - storage-transfer-deletion-and-audit
+      - important-data-and-personal-information-controls
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-T-39786-2021:
+    title: 信息安全技术 信息系统密码应用基本要求
+    category: recommended-national-standard
+    status: effective
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-CYBER, G-OTA, G-RELEASE]
+    evidence_families:
+      - cryptographic-application-design
+      - key-and-certificate-lifecycle
+      - cryptographic-testing
+    clause_mapping: applicability-analysis-required
+
+  GB-T-45493-2025:
+    title: 基于远程升级技术的汽车产品召回实施要求
+    category: recommended-national-standard
+    status: effective
+    effective_date: "2025-04-01"
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-OTA, G-RELEASE]
+    evidence_families:
+      - ota-recall-plan
+      - vehicle-targeting-and-result-tracking
+      - failure-handling-and-customer-records
+    clause_mapping: authoritative-full-text-review-required
+
+  GB-T-47325-2026:
+    title: 汽车远程升级 OTA 安全测试方法
+    category: recommended-national-standard
+    status: upcoming
+    effective_date: "2026-10-01"
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-OTA, G-CYBER, G-RELEASE]
+    evidence_families:
+      - ota-security-test-plan
+      - attack-and-failure-injection
+      - authenticity-integrity-rollback-and-recovery
+    clause_mapping: prepare-before-effective-date
+
+  GB-47955-2026:
+    title: 汽车整车组合驾驶辅助系统安全要求
+    category: mandatory-national-standard
+    status: upcoming
+    effective_date: "2027-01-01"
+    products: [l2-data, l4-autonomy]
+    gates: [G-REQ-TRACE, G-FUSA, G-SOTIF, G-AD-RECORDER, G-RELEASE]
+    evidence_families:
+      - combined-driver-assistance-safety-requirements
+      - driver-monitoring-and-hmi
+      - system-performance-and-fallback-tests
+    clause_mapping: prepare-before-effective-date
+
+regulations:
+  CN-AUTOMOTIVE-DATA-2021:
+    title: 汽车数据安全管理若干规定（试行）
+    status: effective
+    effective_date: "2021-10-01"
+    products: [l2-data, l4-autonomy, embodied]
+    gates: [G-DATA, G-CYBER, G-RELEASE]
+
+  CN-OTA-ADMISSION-RECALL-2025:
+    title: 关于进一步加强智能网联汽车产品准入、召回及软件在线升级管理的通知
+    status: effective
+    effective_date: "2025-02-28"
+    products: [base, l2-data, l4-autonomy, embodied]
+    gates: [G-OTA, G-RELEASE]
+
+  CN-VEHICLE-DATA-EXPORT-2026:
+    title: 汽车数据出境安全指引（2026版）
+    status: effective
+    effective_date: "2026-02-03"
+    products: [l2-data, l4-autonomy, embodied]
+    gates: [G-DATA, G-CYBER, G-RELEASE]
+
+international_benchmarks:
+  ISO-26262-2018:
+    title: Road vehicles functional safety
+    gates: [G-FUSA, G-REQ-TRACE]
+  ISO-21448-2022:
+    title: Road vehicles safety of the intended functionality
+    gates: [G-SOTIF, G-REQ-TRACE]
+  ISO-SAE-21434-2021:
+    title: Road vehicles cybersecurity engineering
+    gates: [G-CYBER, G-REQ-TRACE]
+  ISO-24089-2023:
+    title: Road vehicles software update engineering
+    gates: [G-OTA, G-REQ-TRACE]
+  ISO-PAS-8800-2024:
+    title: Road vehicles safety and artificial intelligence
+    gates: [G-AI, G-SOTIF, G-REQ-TRACE]
+  ISO-TS-5083-2025:
+    title: Road vehicles safety for automated driving systems design verification and validation
+    gates: [G-FUSA, G-SOTIF, G-CYBER, G-REQ-TRACE]
+  UNECE-R155:
+    title: Cyber security and cyber security management system
+    gates: [G-CYBER, G-RELEASE]
+  UNECE-R156:
+    title: Software update and software update management system
+    gates: [G-OTA, G-RELEASE]
+  AUTOSAR-R25-11:
+    title: AUTOSAR Classic and Adaptive Platform benchmark
+    gates: [G-REQ-TRACE]
+  AUTOMOTIVE-SPICE-4-0:
+    title: Automotive SPICE process assessment model baseline
+    gates: [G-PROCESS, G-REQ-TRACE]
+
+watchlist:
+  AUTOMOTIVE-SPICE-4-1:
+    status: emerging
+    action: monitor official publication and customer assessment requirements
+  CN-ADS-MANDATORY-STANDARD-PROJECT-20256778-Q-339:
+    status: under-development
+    action: track final standard number, publication date and transition policy
+  ISO-TS-5083-EDITION-2:
+    status: under-development
+    action: monitor revision of ISO/TS 5083:2025
+
+release_gates:
+  G-PROCESS:
+    owner: quality-process
+    execution: governance
+    required_evidence:
+      - process-tailoring
+      - review-and-approval-records
+      - configuration-and-change-management
+
+  G-REQ-TRACE:
+    owner: systems-engineering
+    execution: local-and-ci
+    required_evidence:
+      - applicability-analysis
+      - requirement-design-code-test-trace
+      - unresolved-gap-register
+
+  G-BUILD-REPRO:
+    owner: platform-build
+    execution: remote-ci
+    required_evidence:
+      - locked-source-manifest
+      - clean-build-log
+      - reproducibility-comparison
+      - sdk-and-build-environment-version
+
+  G-SUPPLY-CHAIN:
+    owner: product-security
+    execution: remote-ci
+    required_evidence:
+      - spdx-sbom
+      - license-manifest
+      - vulnerability-report
+      - signed-build-provenance
+
+  G-CYBER:
+    owner: product-security
+    execution: governance-ci-hardware
+    required_evidence:
+      - tara
+      - cybersecurity-concept
+      - security-test-report
+      - vulnerability-management-record
+      - incident-response-plan
+
+  G-OTA:
+    owner: software-update
+    execution: ci-hardware-backend
+    required_evidence:
+      - update-management-plan
+      - signed-release-manifest
+      - compatibility-and-precondition-report
+      - upgrade-rollback-power-loss-tests
+      - campaign-and-installation-records
+
+  G-AD-RECORDER:
+    owner: autonomous-driving-data
+    execution: sil-hil-vehicle
+    required_evidence:
+      - recorder-data-dictionary
+      - trigger-and-retention-specification
+      - timestamp-and-integrity-test
+      - readout-tool-and-test-report
+
+  G-DATA:
+    owner: data-compliance
+    execution: governance-ci-backend
+    required_evidence:
+      - data-inventory-and-classification
+      - purpose-minimization-and-retention-policy
+      - consent-notice-or-lawful-basis
+      - data-export-assessment
+      - deletion-and-audit-test
+
+  G-FUSA:
+    owner: functional-safety
+    execution: governance-sil-hil-vehicle
+    required_evidence:
+      - safety-plan
+      - hara-and-safety-goals
+      - functional-and-technical-safety-concepts
+      - safety-analysis-and-verification
+      - safety-case
+
+  G-SOTIF:
+    owner: sotif
+    execution: governance-simulation-vehicle
+    required_evidence:
+      - sotif-plan
+      - scenario-and-triggering-condition-catalog
+      - known-and-unknown-unsafe-scenario-analysis
+      - validation-coverage-and-residual-risk
+
+  G-AI:
+    owner: ai-safety
+    execution: governance-ci-simulation-vehicle
+    required_evidence:
+      - model-and-dataset-provenance
+      - intended-use-and-operating-boundary
+      - robustness-ood-and-fallback-tests
+      - model-change-and-regression-record
+      - human-oversight-and-agent-audit
+
+  G-RELEASE:
+    owner: release-board
+    execution: governance
+    required_evidence:
+      - approved-release-evidence-index
+      - product-configuration-and-version-list
+      - open-risk-and-waiver-approval
+      - regulatory-filing-package

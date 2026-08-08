@@ -1,0 +1,12 @@
+header:
+  version: 14
+
+repos:
+  meta-virtualization:
+    url: https://git.yoctoproject.org/meta-virtualization
+    branch: scarthgap
+
+local_conf_header:
+  containers: |
+    DISTRO_FEATURES:append = " virtualization"
+    IMAGE_INSTALL:append = " containerd-opencontainers runc-opencontainers"

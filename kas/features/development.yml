@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+local_conf_header:
+  development: |
+    EXTRA_IMAGE_FEATURES:append = " debug-tweaks tools-debug tools-profile"
+    IMAGE_INSTALL:append = " git strace tcpdump"

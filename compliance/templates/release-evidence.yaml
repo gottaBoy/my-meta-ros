@@ -1,0 +1,48 @@
+release_id: example-release
+product: l4-autonomy
+release: scarthgap-jazzy
+machine: qemuarm64
+approval_status: draft
+
+configuration:
+  source_manifest: artifact://required
+  build_manifest: artifact://required
+  product_configuration: artifact://required
+
+supply_chain:
+  sbom: artifact://required
+  cve_report: artifact://required
+  license_manifest: artifact://required
+  build_provenance: artifact://required
+
+assurance_cases:
+  cybersecurity_case: artifact://required
+  ota_case: artifact://required
+  data_compliance_case: artifact://required
+  functional_safety_case: not-applicable-or-artifact
+  sotif_case: not-applicable-or-artifact
+  ai_safety_case: not-applicable-or-artifact
+
+verification:
+  test_report: artifact://required
+  hardware_test_report: not-applicable-or-artifact
+  ota_test_report: artifact://required
+  recorder_test_report: not-applicable-or-artifact
+
+release_gates:
+  G-PROCESS: pending
+  G-REQ-TRACE: pending
+  G-BUILD-REPRO: pending
+  G-SUPPLY-CHAIN: pending
+  G-CYBER: pending
+  G-OTA: pending
+  G-AD-RECORDER: pending
+  G-DATA: pending
+  G-FUSA: pending
+  G-SOTIF: pending
+  G-AI: pending
+  G-RELEASE: pending
+
+open_risks: []
+waivers: []
+approvals: []

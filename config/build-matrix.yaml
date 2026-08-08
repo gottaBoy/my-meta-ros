@@ -1,0 +1,92 @@
+schema: 1
+
+releases:
+  kirkstone-humble:
+    yocto: kirkstone
+    yocto_version: "4.0"
+    yocto_upstream_eol: "2026-04"
+    ros: humble
+    ros_upstream_eol: "2027-05"
+    lifecycle: legacy-maintenance
+    purpose: existing products and frozen vendor BSPs
+  scarthgap-jazzy:
+    yocto: scarthgap
+    yocto_version: "5.0"
+    yocto_upstream_eol: "2028-04"
+    ros: jazzy
+    ros_upstream_eol: "2029-05"
+    lifecycle: active-lts
+    purpose: new product baseline
+
+products:
+  base:
+    target: my-autodrive-base-image
+    purpose: BSP and operating-system validation
+  l2-data:
+    target: my-autodrive-l2-image
+    purpose: sensor acquisition, timestamping, recording and upload
+  l4-autonomy:
+    target: my-autodrive-l4-image
+    purpose: deterministic autonomous-driving runtime
+  embodied:
+    target: my-autodrive-embodied-image
+    purpose: L4 or robotic skills plus containerized embodied intelligence
+
+machines:
+  qemuarm64:
+    machine: qemuarm64
+    builder: kas
+    releases: [kirkstone-humble, scarthgap-jazzy]
+  jetson-agx-orin:
+    machine: jetson-agx-orin-devkit
+    bsp: meta-tegra
+    builder: kas
+    releases: [kirkstone-humble, scarthgap-jazzy]
+    qualification: pin and validate the matching L4T and meta-tegra release
+  jetson-orin-nano:
+    machine: jetson-orin-nano-devkit
+    bsp: meta-tegra
+    builder: kas
+    releases: [kirkstone-humble, scarthgap-jazzy]
+    qualification: pin and validate the matching L4T and meta-tegra release
+  raspberrypi4:
+    machine: raspberrypi4-64
+    bsp: meta-raspberrypi
+    builder: kas
+    releases: [kirkstone-humble, scarthgap-jazzy]
+  raspberrypi5:
+    machine: raspberrypi5
+    bsp: meta-raspberrypi
+    builder: kas
+    releases: [scarthgap-jazzy]
+  rb3-gen2:
+    machine: qcs6490-rb3gen2-core-kit
+    bsp: qualcomm-linux
+    builder: vendor-workspace
+    releases: [scarthgap-jazzy]
+    legacy_releases: [kirkstone-humble]
+    qualification: use a Qualcomm Linux release manifest and add the product layer
+
+features:
+  containers:
+    description: containerd and OCI runtime for application workloads
+  ota:
+    description: RAUC client foundation; product bundle and slot layout remain BSP-specific
+  development:
+    description: debug tools for engineering images only
+  wsl2:
+    description: conservative build parallelism and disk guards for WSL2
+
+policies:
+  native_required:
+    - hardware drivers
+    - time synchronization
+    - vehicle and actuator gateways
+    - safety supervisor
+    - deterministic ROS 2 skills
+  container_preferred:
+    - EMOS and EmbodiedAgents
+    - web UI
+    - cloud connectors
+    - VLM and LLM adapters
+    - fast-changing application logic

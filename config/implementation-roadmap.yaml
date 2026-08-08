@@ -1,0 +1,98 @@
+schema: 1
+updated: "2026-08-08"
+
+architecture_decisions:
+  autosar_alignment: aligned-not-compliant
+  safety_topology: safety-mcu-plus-linux-hpc
+  primary_release: scarthgap-jazzy
+  legacy_release: kirkstone-humble
+  first_demo: vehicle-data-spine
+
+stages:
+  d0-host-build:
+    status: in-progress
+    objective: reproducible Scarthgap/Jazzy QEMU build
+    deliverables:
+      - host bootstrap and validation
+      - pinned source revisions
+      - kas checkout and BitBake parse within the 40 GiB budget
+      - qemuarm64 base image only if the disk guard confirms sufficient budget
+      - build manifest
+      - SBOM, license and CVE reports
+      - compliance matrix validation and draft release evidence index
+      - compliance/evidence/d0-qemu-scarthgap-jazzy-draft.yaml
+    exit_criteria:
+      - clean build succeeds
+      - QEMU boots without KVM
+      - CI repeats the build configuration
+
+  d1-vehicle-data-spine:
+    status: pending
+    objective: minimum valuable L2 and platform-services demo
+    deliverables:
+      - demo vehicle sensor
+      - mode manager
+      - platform health manager
+      - recording manager with MCAP
+      - systemd units and QEMU tests
+    exit_criteria:
+      - ten-minute recording succeeds
+      - injected node failure triggers degraded mode
+      - restart and recovery are observable
+
+  d2-application-lifecycle:
+    status: pending
+    objective: separate native data plane from containerized applications
+    deliverables:
+      - container runtime
+      - application manager
+      - signed OCI image
+      - desired-state and rollback tests
+
+  d3-system-ota:
+    status: pending
+    objective: signed A/B system update and rollback
+    deliverables:
+      - RAUC slot layout
+      - signed bundle
+      - power-loss and rollback tests
+      - campaign metadata prototype
+
+  d4-l2-hardware:
+    status: pending
+    objective: real-sensor L2 data acquisition
+    preferred_order:
+      - raspberrypi4
+      - raspberrypi5
+      - jetson-orin-nano
+      - jetson-agx-orin
+      - rb3-gen2
+
+  d5-l4-autonomy:
+    status: pending
+    objective: Autoware and safety-gateway integration
+    deliverables:
+      - vehicle gateway
+      - mode manager
+      - command arbiter
+      - safety supervisor
+      - simulated then real safety MCU
+
+  d6-embodied-agents:
+    status: pending
+    objective: constrained embodied-intelligence integration
+    deliverables:
+      - EMOS container
+      - agent gateway
+      - skill registry
+      - human-confirmation and audit policies
+
+  d7-production-hardening:
+    status: pending
+    objective: multi-BSP production release gates
+    deliverables:
+      - secure and measured boot
+      - device identity and key lifecycle
+      - SROS2 and mandatory access control
+      - Uptane-equivalent update security
+      - hardware CI and compliance evidence

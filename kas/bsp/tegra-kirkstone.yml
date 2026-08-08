@@ -1,0 +1,7 @@
+header:
+  version: 14
+
+repos:
+  meta-tegra:
+    url: https://github.com/OE4T/meta-tegra.git
+    branch: kirkstone

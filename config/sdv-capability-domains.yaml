@@ -1,0 +1,731 @@
+schema: 1
+as_of: "2026-08-08"
+definition: software-defined-vehicle-capability-domains
+
+capability_domains:
+  Cloud:
+    prefix: CLD
+    mission: vehicle lifecycle, data, OTA, fleet, DevSecOps and compliance
+  Connectivity:
+    prefix: CON
+    mission: in-vehicle, vehicle-cloud, diagnostics, time and service communication
+  Compute:
+    prefix: CMP
+    mission: heterogeneous compute, operating system, execution and resource management
+  Control:
+    prefix: CTL
+    mission: vehicle state, command arbitration, autonomous control and safety fallback
+
+cross_cutting:
+  security:
+    gates: [G-CYBER, G-SUPPLY-CHAIN]
+  functional-safety:
+    gates: [G-FUSA]
+  sotif:
+    gates: [G-SOTIF]
+  data-governance:
+    gates: [G-DATA, G-AD-RECORDER]
+  ai-safety:
+    gates: [G-AI]
+  process-and-traceability:
+    gates: [G-PROCESS, G-REQ-TRACE, G-RELEASE]
+
+modules:
+  CLD-DEVSECOPS:
+    domain: Cloud
+    owner: platform-devsecops
+    deployment: cloud
+    update_channel: none
+    safety_class: quality-managed
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-PROCESS, G-BUILD-REPRO, G-SUPPLY-CHAIN, G-RELEASE]
+    responsibilities:
+      - source, build and release orchestration
+      - signed provenance and evidence generation
+      - multi-release and multi-BSP CI
+
+  CLD-ARTIFACT-REGISTRY:
+    domain: Cloud
+    owner: release-engineering
+    deployment: cloud
+    update_channel: none
+    safety_class: quality-managed
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-SUPPLY-CHAIN, G-OTA, G-RELEASE]
+    responsibilities:
+      - system, OCI, model, map and calibration artifacts
+      - immutable digests, retention and access audit
+      - release manifest storage
+
+  CLD-OTA-FLEET:
+    domain: Cloud
+    owner: software-update
+    deployment: cloud
+    update_channel: none
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-OTA, G-RELEASE]
+    responsibilities:
+      - campaign, inventory, targeting and result tracking
+      - Uptane or TUF equivalent metadata
+      - recall, pause, rollback and audit workflows
+
+  CLD-DATA-PLATFORM:
+    domain: Cloud
+    owner: data-platform
+    deployment: cloud
+    update_channel: app
+    safety_class: quality-managed
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-DATA, G-CYBER, G-AD-RECORDER]
+    responsibilities:
+      - dataset catalog, retention and lifecycle
+      - resumable ingestion and quality indexing
+      - personal and important data controls
+
+  CLD-FLEET-OBSERVABILITY:
+    domain: Cloud
+    owner: vehicle-operations
+    deployment: cloud
+    update_channel: app
+    safety_class: quality-managed
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-DATA, G-RELEASE]
+    responsibilities:
+      - fleet health, diagnostics and incident triage
+      - logs, metrics and trace aggregation
+      - remote operations audit
+
+  CLD-SCENARIO-DIGITAL-TWIN:
+    domain: Cloud
+    owner: verification-validation
+    deployment: cloud
+    update_channel: app
+    safety_class: safety-related
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-AI, G-RELEASE]
+    responsibilities:
+      - scenario catalog and simulation campaigns
+      - digital twin and data replay
+      - coverage and residual-risk evidence
+
+  CLD-AI-LIFECYCLE:
+    domain: Cloud
+    owner: ai-platform
+    deployment: cloud
+    update_channel: model
+    safety_class: safety-related
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-AI, G-SOTIF, G-DATA, G-SUPPLY-CHAIN]
+    responsibilities:
+      - dataset and model registry
+      - training, evaluation, signing and promotion
+      - model rollback and field monitoring
+
+  CLD-COMPLIANCE-EVIDENCE:
+    domain: Cloud
+    owner: compliance-engineering
+    deployment: cloud
+    update_channel: none
+    safety_class: quality-managed
+    status: scaffolded
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-PROCESS, G-REQ-TRACE, G-RELEASE]
+    responsibilities:
+      - national and international standards matrix
+      - release evidence index and approval workflow
+      - regulatory filing package assembly
+
+  CON-TIME-SYNC:
+    domain: Connectivity
+    owner: platform-connectivity
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-REQ-TRACE, G-AD-RECORDER, G-FUSA]
+    responsibilities:
+      - PTP, gPTP, GNSS PPS and holdover
+      - time quality distribution and monitoring
+      - timestamp fault reporting
+
+  CON-INVEH-NETWORK:
+    domain: Connectivity
+    owner: vehicle-network
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-FUSA, G-REQ-TRACE]
+    responsibilities:
+      - CAN, CAN FD, Automotive Ethernet and VLAN
+      - TSN and network QoS policies
+      - network segmentation and firewalling
+
+  CON-ROS2-DDS:
+    domain: Connectivity
+    owner: ros-platform
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: scaffolded
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-REQ-TRACE]
+    responsibilities:
+      - ROS 2 RMW and DDS profiles
+      - discovery, domains, QoS and security
+      - shared-memory and zero-copy paths
+
+  CON-SERVICE-GATEWAY:
+    domain: Connectivity
+    owner: vehicle-services
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-FUSA, G-REQ-TRACE]
+    responsibilities:
+      - SOME/IP and AUTOSAR service adaptation
+      - DDS and ROS 2 interface translation
+      - service versioning and access policy
+
+  CON-VEHICLE-DATA-BROKER:
+    domain: Connectivity
+    owner: vehicle-data
+    deployment: native
+    update_channel: system
+    safety_class: quality-managed
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-DATA, G-CYBER, G-REQ-TRACE]
+    responsibilities:
+      - VSS and KUKSA vehicle signal model
+      - signal quality, permissions and subscriptions
+      - ROS, CAN, HMI and cloud bridges
+
+  CON-CLOUD-GATEWAY:
+    domain: Connectivity
+    owner: cloud-connectivity
+    deployment: app-container
+    update_channel: app
+    safety_class: quality-managed
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-DATA, G-OTA]
+    responsibilities:
+      - authenticated vehicle-cloud channels
+      - store-and-forward and offline recovery
+      - bandwidth, policy and certificate management
+
+  CON-DIAGNOSTICS:
+    domain: Connectivity
+    owner: diagnostics
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-FUSA, G-REQ-TRACE]
+    responsibilities:
+      - UDS, DoIP and SOVD adaptation
+      - DTC and software inventory
+      - controlled readout and service access
+
+  CON-V2X:
+    domain: Connectivity
+    owner: v2x
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: optional
+    products: [l4-autonomy]
+    release_gates: [G-CYBER, G-FUSA, G-SOTIF]
+    responsibilities:
+      - V2X messages and trust management
+      - roadside and cloud cooperative perception
+      - latency and message-quality monitoring
+
+  CMP-BSP-HAL:
+    domain: Compute
+    owner: bsp-platform
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: scaffolded
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-BUILD-REPRO, G-SUPPLY-CHAIN, G-CYBER]
+    responsibilities:
+      - bootloader, kernel, firmware and device tree
+      - GPU, NPU, camera, storage and network drivers
+      - hardware identity and board configuration
+
+  CMP-YOCTO-OS:
+    domain: Compute
+    owner: platform-os
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: scaffolded
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-BUILD-REPRO, G-SUPPLY-CHAIN, G-CYBER, G-OTA]
+    responsibilities:
+      - Yocto distro, systemd and filesystem policy
+      - secure boot, read-only root and persistence
+      - package, image, SDK and SBOM generation
+
+  CMP-EXECUTION-MANAGER:
+    domain: Compute
+    owner: platform-runtime
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-REQ-TRACE, G-FUSA, G-CYBER]
+    responsibilities:
+      - systemd service lifecycle and dependencies
+      - process restart and startup deadlines
+      - execution state reporting
+
+  CMP-UPDATE-MANAGER:
+    domain: Compute
+    owner: software-update
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-OTA, G-SUPPLY-CHAIN, G-RELEASE]
+    responsibilities:
+      - atomic system, application, model and configuration updates
+      - signed manifest verification, dependency checks and activation
+      - rollback, recovery and update-state reporting
+
+  CMP-PLATFORM-HEALTH:
+    domain: Compute
+    owner: platform-safety
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-REQ-TRACE, G-RELEASE]
+    responsibilities:
+      - alive, deadline, logical and resource supervision
+      - fault containment, degradation and recovery coordination
+      - health evidence exchange with the safety MCU
+
+  CMP-IDENTITY-CRYPTO:
+    domain: Compute
+    owner: platform-security
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-SUPPLY-CHAIN, G-REQ-TRACE, G-OTA]
+    responsibilities:
+      - workload and device identity with least-privilege authorization
+      - key, certificate, secret and trust-anchor lifecycle
+      - HSM or TPM backed signing, verification and attestation
+
+  CMP-CONTAINER-RUNTIME:
+    domain: Compute
+    owner: application-runtime
+    deployment: native
+    update_channel: system
+    safety_class: quality-managed
+    status: scaffolded
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-OTA, G-SUPPLY-CHAIN]
+    responsibilities:
+      - OCI runtime and application desired state
+      - resource, capability and device restrictions
+      - application health and rollback
+
+  CMP-RESOURCE-MANAGER:
+    domain: Compute
+    owner: platform-performance
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-REQ-TRACE]
+    responsibilities:
+      - CPU, GPU, NPU, memory and IO budgets
+      - thermal and power degradation policies
+      - workload isolation and priority
+
+  CMP-ACCELERATOR-RUNTIME:
+    domain: Compute
+    owner: ai-runtime
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-AI, G-SUPPLY-CHAIN, G-REQ-TRACE]
+    responsibilities:
+      - TensorRT, QNN and ONNX Runtime backends
+      - hardware capability discovery
+      - inference health and compatibility
+
+  CMP-MODEL-RUNTIME-API:
+    domain: Compute
+    owner: ai-runtime
+    deployment: native
+    update_channel: model
+    safety_class: safety-related
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-AI, G-SOTIF, G-CYBER]
+    responsibilities:
+      - signed model loading and version control
+      - deadline, OOD and fallback handling
+      - backend-independent model interface
+
+  CMP-PERSISTENCY:
+    domain: Compute
+    owner: platform-storage
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-CYBER, G-OTA]
+    responsibilities:
+      - versioned state and schema migration
+      - transactional recovery and wear control
+      - protected configuration and audit storage
+
+  CMP-LOCAL-OBSERVABILITY:
+    domain: Compute
+    owner: platform-observability
+    deployment: native
+    update_channel: system
+    safety_class: quality-managed
+    status: planned
+    products: [base, l2-data, l4-autonomy, embodied]
+    release_gates: [G-CYBER, G-REQ-TRACE, G-RELEASE]
+    responsibilities:
+      - journald, metrics, tracing and crash records
+      - local retention and upload policy
+      - boot reason and watchdog reset evidence
+
+  CTL-SAFETY-MCU-ADAPTER:
+    domain: Control
+    owner: vehicle-control
+    deployment: safety-mcu
+    update_channel: system
+    safety_class: safety-critical
+    status: planned
+    products: [l4-autonomy]
+    release_gates: [G-FUSA, G-CYBER, G-REQ-TRACE]
+    actuator_access: true
+    responsibilities:
+      - AUTOSAR Classic or safety RTOS interface
+      - E2E protected command and state exchange
+      - final arbitration and watchdog handshake
+
+  CTL-VEHICLE-GATEWAY:
+    domain: Control
+    owner: vehicle-control
+    deployment: native
+    update_channel: system
+    safety_class: safety-critical
+    status: planned
+    products: [l4-autonomy]
+    release_gates: [G-FUSA, G-CYBER, G-REQ-TRACE]
+    actuator_access: true
+    responsibilities:
+      - single Linux entry to vehicle and drive-by-wire
+      - protocol validation and command limits
+      - chassis state and fault translation
+
+  CTL-MODE-MANAGER:
+    domain: Control
+    owner: system-control
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l2-data, l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-REQ-TRACE]
+    actuator_access: false
+    responsibilities:
+      - startup, standby, autonomous, degraded and shutdown modes
+      - transition guards and state publication
+      - operator and system responsibility boundary
+
+  CTL-COMMAND-ARBITER:
+    domain: Control
+    owner: system-control
+    deployment: native
+    update_channel: system
+    safety_class: safety-critical
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-CYBER]
+    actuator_access: true
+    responsibilities:
+      - manual, remote, autonomous and agent command arbitration
+      - permissions, priority, validity and timeout
+      - deterministic rejection and audit
+
+  CTL-SAFETY-SUPERVISOR:
+    domain: Control
+    owner: functional-safety
+    deployment: native
+    update_channel: system
+    safety_class: safety-critical
+    status: planned
+    products: [l4-autonomy, embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-CYBER, G-REQ-TRACE]
+    actuator_access: true
+    responsibilities:
+      - heartbeat, deadline and consistency monitoring
+      - fault escalation and degraded control
+      - safety MCU coordination
+
+  CTL-AUTONOMY-STACK:
+    domain: Control
+    owner: autonomous-driving
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [l4-autonomy]
+    release_gates: [G-FUSA, G-SOTIF, G-AI, G-AD-RECORDER]
+    actuator_access: false
+    responsibilities:
+      - perception, localization, prediction and planning
+      - trajectory and control request generation
+      - ODD and system-limit reporting
+
+  CTL-MINIMAL-RISK-MANEUVER:
+    domain: Control
+    owner: functional-safety
+    deployment: native
+    update_channel: system
+    safety_class: safety-critical
+    status: planned
+    products: [l4-autonomy]
+    release_gates: [G-FUSA, G-SOTIF, G-REQ-TRACE]
+    actuator_access: true
+    responsibilities:
+      - safe stop, pull-over and hold strategies
+      - fallback trigger and completion monitoring
+      - independent testable safety behavior
+
+  CTL-ROBOT-SKILLS:
+    domain: Control
+    owner: embodied-control
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [embodied]
+    release_gates: [G-FUSA, G-SOTIF, G-AI]
+    actuator_access: false
+    responsibilities:
+      - validated navigation and manipulation actions
+      - cancel, timeout and compensation behavior
+      - deterministic skill state feedback
+
+  CTL-AGENT-GATEWAY:
+    domain: Control
+    owner: embodied-control
+    deployment: native
+    update_channel: system
+    safety_class: safety-related
+    status: planned
+    products: [embodied]
+    release_gates: [G-AI, G-CYBER, G-SOTIF]
+    actuator_access: false
+    responsibilities:
+      - skill whitelist and parameter schema validation
+      - human confirmation and policy enforcement
+      - agent action audit and fallback
+
+product_profiles:
+  base:
+    required_modules:
+      - CLD-DEVSECOPS
+      - CLD-ARTIFACT-REGISTRY
+      - CLD-COMPLIANCE-EVIDENCE
+      - CON-ROS2-DDS
+      - CON-DIAGNOSTICS
+      - CMP-BSP-HAL
+      - CMP-YOCTO-OS
+      - CMP-EXECUTION-MANAGER
+      - CMP-UPDATE-MANAGER
+      - CMP-PLATFORM-HEALTH
+      - CMP-IDENTITY-CRYPTO
+      - CMP-PERSISTENCY
+      - CMP-LOCAL-OBSERVABILITY
+
+  l2-data:
+    required_modules:
+      - CLD-DEVSECOPS
+      - CLD-ARTIFACT-REGISTRY
+      - CLD-OTA-FLEET
+      - CLD-DATA-PLATFORM
+      - CLD-FLEET-OBSERVABILITY
+      - CLD-COMPLIANCE-EVIDENCE
+      - CON-TIME-SYNC
+      - CON-INVEH-NETWORK
+      - CON-ROS2-DDS
+      - CON-VEHICLE-DATA-BROKER
+      - CON-CLOUD-GATEWAY
+      - CON-DIAGNOSTICS
+      - CMP-BSP-HAL
+      - CMP-YOCTO-OS
+      - CMP-EXECUTION-MANAGER
+      - CMP-UPDATE-MANAGER
+      - CMP-PLATFORM-HEALTH
+      - CMP-IDENTITY-CRYPTO
+      - CMP-CONTAINER-RUNTIME
+      - CMP-RESOURCE-MANAGER
+      - CMP-PERSISTENCY
+      - CMP-LOCAL-OBSERVABILITY
+      - CTL-MODE-MANAGER
+
+  l4-autonomy:
+    required_modules:
+      - CLD-DEVSECOPS
+      - CLD-ARTIFACT-REGISTRY
+      - CLD-OTA-FLEET
+      - CLD-DATA-PLATFORM
+      - CLD-FLEET-OBSERVABILITY
+      - CLD-SCENARIO-DIGITAL-TWIN
+      - CLD-AI-LIFECYCLE
+      - CLD-COMPLIANCE-EVIDENCE
+      - CON-TIME-SYNC
+      - CON-INVEH-NETWORK
+      - CON-ROS2-DDS
+      - CON-SERVICE-GATEWAY
+      - CON-VEHICLE-DATA-BROKER
+      - CON-CLOUD-GATEWAY
+      - CON-DIAGNOSTICS
+      - CMP-BSP-HAL
+      - CMP-YOCTO-OS
+      - CMP-EXECUTION-MANAGER
+      - CMP-UPDATE-MANAGER
+      - CMP-PLATFORM-HEALTH
+      - CMP-IDENTITY-CRYPTO
+      - CMP-CONTAINER-RUNTIME
+      - CMP-RESOURCE-MANAGER
+      - CMP-ACCELERATOR-RUNTIME
+      - CMP-MODEL-RUNTIME-API
+      - CMP-PERSISTENCY
+      - CMP-LOCAL-OBSERVABILITY
+      - CTL-SAFETY-MCU-ADAPTER
+      - CTL-VEHICLE-GATEWAY
+      - CTL-MODE-MANAGER
+      - CTL-COMMAND-ARBITER
+      - CTL-SAFETY-SUPERVISOR
+      - CTL-AUTONOMY-STACK
+      - CTL-MINIMAL-RISK-MANEUVER
+
+  embodied:
+    required_modules:
+      - CLD-DEVSECOPS
+      - CLD-ARTIFACT-REGISTRY
+      - CLD-OTA-FLEET
+      - CLD-DATA-PLATFORM
+      - CLD-FLEET-OBSERVABILITY
+      - CLD-SCENARIO-DIGITAL-TWIN
+      - CLD-AI-LIFECYCLE
+      - CLD-COMPLIANCE-EVIDENCE
+      - CON-TIME-SYNC
+      - CON-INVEH-NETWORK
+      - CON-ROS2-DDS
+      - CON-SERVICE-GATEWAY
+      - CON-VEHICLE-DATA-BROKER
+      - CON-CLOUD-GATEWAY
+      - CON-DIAGNOSTICS
+      - CMP-BSP-HAL
+      - CMP-YOCTO-OS
+      - CMP-EXECUTION-MANAGER
+      - CMP-UPDATE-MANAGER
+      - CMP-PLATFORM-HEALTH
+      - CMP-IDENTITY-CRYPTO
+      - CMP-CONTAINER-RUNTIME
+      - CMP-RESOURCE-MANAGER
+      - CMP-ACCELERATOR-RUNTIME
+      - CMP-MODEL-RUNTIME-API
+      - CMP-PERSISTENCY
+      - CMP-LOCAL-OBSERVABILITY
+      - CTL-MODE-MANAGER
+      - CTL-COMMAND-ARBITER
+      - CTL-SAFETY-SUPERVISOR
+      - CTL-ROBOT-SKILLS
+      - CTL-AGENT-GATEWAY
+
+hardware_roles:
+  qemuarm64:
+    primary_roles: [Compute, Connectivity]
+    simulated_roles: [Control, Cloud]
+    restrictions:
+      - no real-time or hardware safety claims
+      - TCG execution in the current WSL2 environment
+
+  raspberrypi4:
+    primary_roles: [Connectivity, Compute]
+    simulated_roles: [Control]
+    restrictions:
+      - no safety-critical actuator access
+      - preferred for L2 gateway and hardware CI
+
+  raspberrypi5:
+    primary_roles: [Connectivity, Compute]
+    simulated_roles: [Control]
+    restrictions:
+      - no safety-critical actuator access
+      - preferred for L2 gateway and robot prototype
+
+  jetson-orin-nano:
+    primary_roles: [Compute, Connectivity]
+    simulated_roles: [Control]
+    restrictions:
+      - safety MCU required for vehicle actuator access
+      - resource-limited L4 and embodied workloads
+
+  jetson-agx-orin:
+    primary_roles: [Compute, Connectivity, Control]
+    simulated_roles: []
+    restrictions:
+      - safety MCU required for final vehicle control
+      - BSP and L4T combination must be locked
+
+  rb3-gen2:
+    primary_roles: [Compute, Connectivity]
+    simulated_roles: [Control]
+    restrictions:
+      - Qualcomm Linux vendor workspace required
+      - safety MCU required for vehicle actuator access
+
+architecture_constraints:
+  - id: AC-001
+    rule: Cloud must not participate in the hard real-time control loop.
+  - id: AC-002
+    rule: Safety-critical Control modules must run native or on the safety MCU.
+  - id: AC-003
+    rule: Connectivity gateways must not provide unarbitrated actuator access.
+  - id: AC-004
+    rule: Agent and model outputs must pass through Control policy and safety modules.
+  - id: AC-005
+    rule: Every deployable module must declare owner, update channel, safety class and release gates.
+  - id: AC-006
+    rule: Cockpit and HMI are applications on Compute and Connectivity, not a replacement for Cloud.

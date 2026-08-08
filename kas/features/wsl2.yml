@@ -1,0 +1,8 @@
+header:
+  version: 14
+
+local_conf_header:
+  wsl2: |
+    BB_NUMBER_THREADS ?= "6"
+    PARALLEL_MAKE ?= "-j6"
+    INHERIT += "rm_work"

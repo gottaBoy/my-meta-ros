@@ -1,0 +1,19 @@
+id: REQ-EXAMPLE-001
+title: Example requirement
+status: draft
+source:
+  standard_or_regulation: GB-44495-2024
+  clause: authoritative-clause-id-required
+applicability:
+  products: [l4-autonomy]
+  releases: [scarthgap-jazzy]
+rationale: ""
+requirement: ""
+design_refs: []
+implementation_refs: []
+verification:
+  methods: []
+  test_refs: []
+evidence_refs: []
+owner: ""
+reviewers: []

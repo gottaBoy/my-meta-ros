@@ -1,0 +1,16 @@
+# Yocto/KAS work products
+build/
+downloads/
+sstate-cache/
+
+# Generated artifacts and logs
+tmp/
+deploy/
+*.log
+
+# Editor and Python cache
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+.venv/

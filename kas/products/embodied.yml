@@ -1,0 +1,8 @@
+header:
+  version: 14
+
+target: my-autodrive-embodied-image
+
+local_conf_header:
+  product: |
+    MY_AUTODRIVE_PRODUCT = "embodied"
