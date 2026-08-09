@@ -1,0 +1,157 @@
+schema: 1
+as_of: "2026-08-09"
+purpose: automotive OTA responsibility and implementation baseline
+implementation_plan: config/ota-stage-plan.yaml
+
+decision:
+  cloud_campaign_service: eclipse-hawkbit/hawkbit
+  minimum_reviewed_upstream_release: "1.1.0"
+  source_policy: pin an official supported release commit or maintain an organization fork with continuous upstream security merges
+  current_fork:
+    repository: gottaBoy/hawkbit
+    reviewed_branch: mydev
+    reviewed_commit: 27967904650d37b18b564e6171f21a2f3846ee90
+    disposition: blocked-for-production
+    planned_action: synchronize to the latest officially supported Eclipse hawkBit release before further production development
+    reasons:
+      - diverged from upstream and behind by 209 commits at review time
+      - inherited baseline predates upstream 1.0 and 1.1 production releases
+      - production defaults and custom extensions require security and reliability remediation
+    missed_fix_families:
+      - undisclosed upstream security fixes and Netty vulnerability remediation
+      - OAuth2 authentication delegation bearer-token and approval-identity fixes
+      - PostgreSQL rollout stop force-quit cancel and threshold-state fixes
+      - target filtering auto-assignment and action-history correctness fixes
+      - distributed-lock TTL cleanup and cluster-consistency fixes
+      - efficient artifact range-download fixes
+  current_vehicle_agent:
+    repository: /home/my/autodrive/aura-ota-agent
+    reviewed_branch: master
+    reviewed_commit: e6f240aa4520bda67ab81a21685d883bde86b4f0
+    disposition: prototype-only
+    role: evolve into the vehicle update manager and AUTOSAR UCM facade
+    strengths:
+      - hawkBit DDI polling feedback and configData
+      - multi-mode handlers for OCI archive manifest SWUpdate self-upgrade and MCU
+      - preflight health rollback bootstrap diagnostics and metrics scaffolding
+    production_blockers:
+      - committed credentials and default plaintext endpoints
+      - bootstrap certificates not wired into the DDI client mTLS transport
+      - authenticated absolute DDI links lack same-origin enforcement
+      - signature and digest verification can fail open
+      - no durable action journal or feedback outbox
+      - SWUpdate reports success before post-boot confirmation and does not close the A/B state machine
+      - CAN UDS flashing path is a mock and MCU updates can proceed without an artifact digest
+      - driver consent is a placeholder that grants on timeout
+      - remote diagnostics can run without transport authentication or replay protection
+    detailed_assessment: docs/aura-ota-agent-gap-analysis.md
+
+responsibility_model:
+  release_factory:
+    responsibilities: [build, test, SBOM, provenance, signing, compatibility manifest]
+  artifact_trust_service:
+    responsibilities: [offline root keys, online signing roles, immutable digests, expiry, revocation]
+  hawkbit_campaign_service:
+    responsibilities: [inventory, targeting, rollout groups, approval, pause, abort, status, audit export]
+    exclusions: [A/B installation, secure boot, vehicle preconditions, ECU flashing, minimum-risk behavior]
+  vehicle_update_manager:
+    responsibilities: [campaign intake, policy, preconditions, dependency plan, activation, recovery, inventory report]
+    autosar_alignment: Update and Configuration Management facade
+    prototype: aura-ota-agent
+    required_internal_services: [ddi-adapter, action-journal, release-verifier, condition-provider, installer-coordinator, health-supervisor, feedback-outbox, evidence-agent]
+  system_installer:
+    implementation: RAUC
+    responsibilities: [signed bundle verification, A/B slot installation, boot confirmation, rollback]
+  application_manager:
+    implementation: Kanto or equivalent OCI manager
+    responsibilities: [digest-pinned application deployment, health confirmation, rollback]
+  model_content_manager:
+    responsibilities: [signed model map and calibration update, compatibility, activation, rollback]
+  safety_mcu_updater:
+    responsibilities: [diagnostic session, programming, E2E status, independent recovery]
+
+mandatory_production_controls:
+  upstream_sync:
+    - record upstream tag commit and synchronization date
+    - review every carried patch and remove changes already implemented upstream
+    - run upstream tests plus custom S3 WebSocket deployment and migration tests
+    - regenerate SBOM CVE license and provenance evidence
+    - prohibit production deployment while the fork is behind a supported security release
+  identity:
+    - per-device mTLS through a trusted reverse proxy or equivalent device identity
+    - disable shared gateway tokens except for explicitly isolated gateways
+    - OIDC for operators with least privilege and approval separation
+    - enforce same-origin or explicit allowlists before forwarding device credentials to DDI links
+  artifact_security:
+    - signed release manifest and signed RAUC bundles
+    - SHA-256 or stronger immutable digests; SHA-1 is not a trust decision
+    - anti-rollback and metadata expiry or an Uptane/TUF-equivalent design
+    - HSM-backed signing and documented key rotation and revocation
+  vehicle_safety:
+    - parked power network storage thermal and mode preconditions
+    - dependency-aware multi-component activation plan
+    - power-loss recovery and independent boot-health confirmation
+    - safe-state and rollback behavior agreed with the safety MCU
+    - never send terminal success before reboot activation and independent post-boot confirmation
+  vehicle_agent:
+    - strict configuration and manifest parsing with unknown fields and module types rejected
+    - durable update transaction journal with idempotent crash recovery
+    - durable hawkBit feedback and inventory outbox
+    - fail-closed driver consent identity signature and artifact verification
+    - privilege separation between cloud adapter policy engine and installers
+    - authenticated encrypted diagnostics with freshness replay and authorization checks
+  backend:
+    - supported upstream hawkBit baseline with an upstream sync SLA
+    - PostgreSQL or MariaDB production configuration with backup and restore tests
+    - immutable object storage with encryption versioning retention and integrity monitoring
+    - separated DDI and management ingress policies
+    - high availability design with tested cache and event consistency
+    - centralized immutable audit logs and regulatory evidence export
+
+readiness:
+  lab-demo: conditional-pass-after-default-credential-removal
+  l2-data-fleet: conditional-pass-after-security-ha-and-rauc-integration
+  l4-production: fail-until-vehicle-orchestration-safety-and-compliance-gates-close
+
+first_install_baseline:
+  stage0_trust_and_recovery:
+    mandatory_for: [l2-data-production, l2-adas-production, l4-production]
+    capabilities:
+      - secure boot trust root and production key enrollment
+      - bootloader fallback or independent recovery path
+      - A/B rootfs and persistent data layout
+      - RAUC or equivalent minimal system installer
+      - previous-good slot state and independent boot confirmation
+      - per-device hardware-backed identity or protected device key
+      - anti-rollback anchor
+      - minimum durable action journal
+      - sufficient download slot rollback and evidence storage
+    note: these capabilities cannot safely depend on a later OTA to create them
+  stage1_update_control:
+    mandatory_minimum:
+      - DDI adapter with per-device mTLS and same-origin link policy
+      - signed strict unified release manifest verifier
+      - vehicle condition provider
+      - persistent action journal and feedback outbox
+      - RAUC adapter and post-boot commit flow
+      - inventory and minimum evidence reporter
+    ota_upgradable:
+      - policy refinements
+      - protocol adapters
+      - additional health contracts
+      - consent user experience
+      - telemetry and evidence schema extensions
+  stage2_applications:
+    normally_ota_upgradable:
+      - ROS 2 applications
+      - EMOS and EmbodiedAgents
+      - Web UI
+      - AI models maps and calibration
+      - non-safety-critical OCI services
+  l4_additional_first_install:
+    - vehicle UCM master or equivalent whole-vehicle transaction owner
+    - domain and ECU subordinate update contracts
+    - safety MCU permission and independent recovery path
+    - multi-ECU dependency and atomic activation model
+    - independent health supervisor and MRM integration
+    - whole-vehicle compatible inventory and deterministic rollback plan

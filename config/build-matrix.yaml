@@ -69,7 +69,7 @@ machines:
 
 features:
   containers:
-    description: containerd and OCI runtime for application workloads
+    description: containerd and runc foundation for OCI workloads; current Docker-based L2 and L4 startup flows still require an explicit Docker or Moby compatibility decision
   ota:
     description: RAUC client foundation; product bundle and slot layout remain BSP-specific
   development:
@@ -78,6 +78,9 @@ features:
     description: conservative build parallelism and disk guards for WSL2
 
 policies:
+  deployment_profiles_required:
+    - L2 and L4 OTA images must combine their product with containers and ota features
+    - a profile must declare whether it uses Docker or Moby compatibility or the future containerd and Kanto adapter
   native_required:
     - hardware drivers
     - time synchronization

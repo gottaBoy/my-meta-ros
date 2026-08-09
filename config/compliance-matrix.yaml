@@ -148,7 +148,7 @@ standards:
     clause_mapping: authoritative-full-text-review-required
 
   GB-T-47325-2026:
-    title: 汽车远程升级 OTA 安全测试方法
+    title: 车联网在线升级安全技术要求与测试方法
     category: recommended-national-standard
     status: upcoming
     effective_date: "2026-10-01"

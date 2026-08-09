@@ -197,7 +197,7 @@ flowchart TB
 
         subgraph L4[L4 确定性智驾域]
             Autoware[Autoware / AD Stack]
-            Vehicle[Vehicle Gateway]
+            VehicleGW[Vehicle Gateway]
             Arbiter[Command Arbiter]
             Safety[Safety Supervisor]
             MRM[Minimal Risk Maneuver]
@@ -219,7 +219,7 @@ flowchart TB
         AppMgr --> Apps
         Drivers --> Recorder --> Storage --> Catalog
         Drivers --> Autoware
-        Autoware --> Arbiter --> Safety --> Vehicle
+        Autoware --> Arbiter --> Safety --> VehicleGW
         Safety --> MRM
         EMOS --> AgentGW --> Arbiter
         Models --> EMOS
@@ -238,7 +238,7 @@ flowchart TB
 
     Repo --> Update
     Fleet <--> CloudAgent
-    Vehicle <--> Classic
+    VehicleGW <--> Classic
 ```
 
 ## 6. 硬件部署拓扑
@@ -371,8 +371,8 @@ flowchart TB
     CI --> SBOM[SBOM / CVE / License]
     SBOM --> Sign[Signing Service / HSM]
     Sign --> Repo[System / OCI / Model Repository]
-    Repo --> Campaign[Uptane/TUF-like Campaign]
-    Campaign --> Device[Vehicle Update Manager]
+    Repo --> Campaign[Eclipse hawkBit Campaign<br/>+ Uptane/TUF-like metadata]
+    Campaign --> Device[Vehicle Update Manager<br/>AUTOSAR UCM Facade]
     Device --> System[RAUC A/B]
     Device --> Apps[Application Manager]
     Device --> Models[Model Manager]
@@ -380,6 +380,10 @@ flowchart TB
     Apps --> Report
     Models --> Report
 ```
+
+hawkBit 只承担 Target、Campaign、灰度、暂停和状态控制面，不承担 RAUC 安装、车辆前置条件、跨 ECU 编排或安全回退。当前 `gottaBoy/hawkbit` fork 的专项结论和整改门禁见 `docs/ota-hawkbit-assessment.md`，当前车端 Agent 差距见 `docs/aura-ota-agent-gap-analysis.md`，`aura-ota-agent`、`zota-cli` 与 `mcu-updater` 的联合职责和旁路分析见 `docs/vehicle-ota-service-integration-analysis.md`，RAUC/UCM 的完整闭环设计见 `docs/rauc-ucm-ota-architecture.md`。
+
+当前 L2 数采和 L4 智驾业务服务都以 Docker 方式启动，因此 OTA 采用双通道：Yocto/BSP/Kernel/驱动、容器运行时和 Native 恢复链通过 RAUC A/B 更新，L2/L4 业务镜像通过 OCI Manager 更新。当前 KAS `containers` feature 只有 containerd/runc 基础，与现有 Docker API/CLI 启动方式之间的迁移和兼容计划见 `docs/ota-staged-implementation-plan.md`。
 
 ## 11. WSL2 起步策略
 
@@ -517,7 +521,9 @@ flowchart LR
 
 - 建立 QEMU 双 rootfs slot。
 - 生成 RAUC bundle、签名和版本策略。
-- 测试升级、回滚、断电和错误 bundle。
+- 实现最小 UCM Facade、Action Journal 和 Feedback Outbox。
+- 实现重启后恢复、独立健康确认和 `mark-good/mark-bad`。
+- 测试升级、回滚、断电、重复 Action、断网和错误 bundle。
 - 补充 Uptane/TUF 风格元数据与 campaign 模拟。
 
 ### D4：L2 实机数采

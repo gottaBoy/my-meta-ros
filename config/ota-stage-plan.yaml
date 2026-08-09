@@ -1,0 +1,298 @@
+schema: 1
+as_of: "2026-08-09"
+purpose: executable staged implementation plan for L2 and L4 OTA
+
+current_baseline:
+  yocto_primary: scarthgap-jazzy
+  yocto_legacy: kirkstone-humble
+  service_runtime:
+    l2_data: docker
+    l4_autonomy: docker
+    yocto_skeleton: containerd-and-runc-only
+    gap: existing Docker API and CLI startup flows are not provided by the current containers feature
+  available:
+    - kas feature files add meta-rauc by matching Yocto LTS branch
+    - the ota feature installs the rauc client package
+    - product image and packagegroup skeletons exist
+    - aura-ota-agent provides a prototype hawkBit DDI and multi-mode handler framework
+    - zota-cli imports aura-ota-agent oneshot handlers and mcu-updater aurix library
+    - mcu-updater provides Intel HEX parsing CommonIf UDP flashing and mock-MCU tests
+  missing:
+    - pinned meta-rauc and dependent source commits
+    - A/B WIC and persistent data layout
+    - machine-specific RAUC system configuration
+    - signed RAUC bundle recipe and keyring
+    - bootloader slot contract and previous-good behavior
+    - independent boot confirmation service
+    - native Yocto recipe for the UCM agent
+    - production secure boot and device identity integration
+    - completed OTA image build and fault-injection evidence
+  local_constraint:
+    disk_budget_gib: 40
+    local_policy: design parse and lightweight tests only; use a remote builder for OTA images and BSPs
+    current_workspace_size: approximately 1.6 MiB at the 2026-08-09 review
+    current_build_artifacts: none
+    forbidden_host_mutations:
+      - repartition or format WSL or Windows block devices
+      - install or run RAUC against the WSL host
+      - modify WSL boot EFI GRUB U-Boot or firmware environment
+      - mount real host block devices for A/B tests
+      - modify the current WSL Docker daemon or its data root
+      - download or build large OTA Rootfs OCI or BSP artifacts locally
+      - store signing private keys in the repository or ordinary caches
+    safe_local_forms:
+      ab: WIC descriptions and fake file-backed slot tests only
+      rauc_bundle: recipes manifests and tiny fixtures only
+      bootloader: contract and simulated state only
+      boot_confirm: fake RAUC temporary-directory and unit tests only
+      previous_good: temporary SQLite or fixtures only
+      docker_bootstrap: signed manifests runtime adapter and fake runtime only
+    real_artifact_location: remote builder or explicitly mounted external storage
+
+architecture:
+  service_ownership:
+    transaction_owner: aura-ota-agent UCM facade
+    operator_client: zota-cli over authenticated local IPC
+    mcu_executor: mcu-updater privileged helper or library without cloud ownership
+    factory_tools: ZEOL owns EOL pipeline reporting ZOTA readiness and factory orchestration; certificate provisioning fleet registry and USB imaging remain off-vehicle factory capabilities
+    eol_boundary:
+      station_owner: zeol
+      first_optimization_status:
+        zota_cli_eol: disabled-with-zeol-migration-message
+        zota_status_json: retained-for-zeol-compatibility
+        aura_diag_eol: removed-from-whitelist-and-dispatch
+        aura_diag_trigger_update: removed-from-whitelist-and-dispatch
+        aura_diag_hmac: required-when-mqtt-broker-is-configured
+        zeol_production_policy: verify_only-aliases-reuse_only
+      vehicle_contract:
+        - versioned zota-cli status JSON during transition
+        - authenticated UCM inventory health and evidence IPC as the target
+      remove_from_production_vehicle:
+        - zota-cli eol implementation and EOL configuration
+        - aura diagnostic eol command
+        - aura diagnostic trigger-update command
+      retain_on_vehicle:
+        - OTA preconditions
+        - boot confirmation
+        - runtime health and evidence
+        - read-only UCM status inventory and health client
+    forbidden_production_paths:
+      - a second zota-cli DDI poll daemon
+      - unsigned local manifest apply
+      - direct CLI Docker archive or MCU mutation
+      - CLI binary self-replacement without signed release and UCM transaction
+    concurrency_contract:
+      - one durable vehicle update lease
+      - component leases for system OCI content and each ECU
+      - every operation bound to vehicle action release and operator identities
+      - reboot recovery is journal-based rather than pidfile-based
+  system_channel:
+    implementation: RAUC A/B
+    owns:
+      - bootloader and boot state
+      - kernel device tree and drivers
+      - root filesystem
+      - docker container runtime
+      - native UCM recovery and health services
+  application_channel:
+    implementation: signed OCI digest deployment
+    owns:
+      - L2 data collection containers
+      - L4 autonomous driving containers
+      - EMOS and EmbodiedAgents
+      - Web UI and fast-changing applications
+  invariant: Docker failure must not remove the ability to repair the system or roll back applications
+  runtime_transition:
+    first_hardware_release: preserve Docker or Moby compatibility for existing L2 and L4 startup flows
+    abstraction: OCI manager runtime adapter
+    later_option: migrate to containerd and Kanto after Stage 2 compatibility validation
+    product_profile_requirement: L2 and L4 OTA deployment profiles must force both containers and ota features
+
+stages:
+  stage0-trust-recovery:
+    status: planned
+    first_target: scarthgap-jazzy-qemuarm64-base
+    objective: signed A/B system installation with independent boot confirmation and previous-good recovery
+    rationale:
+      ab_slots: preserve the current bootable system while installing a candidate and provide a physical rollback target
+      signed_rauc_bundle: bind trusted publisher identity compatibility and immutable system content into one auditable artifact
+      bootloader_contract: select the candidate below Linux and automatically return to previous-good when Linux cannot boot
+      boot_confirmation: prevent a partially booted or platform-broken candidate from being reported as successful
+      previous_good: retain the last explicitly confirmed compatible system runtime and application recovery baseline
+      docker_bootstrap: restore the current Docker-based L2 and L4 business services after system boot or rollback
+    failure_without:
+      ab_slots: an interrupted in-place update can destroy the only root filesystem
+      signed_rauc_bundle: the vehicle cannot reliably authenticate or constrain system installation content
+      bootloader_contract: a written slot may not boot and a failed slot cannot recover below Linux
+      boot_confirmation: hawkBit may receive success while the vehicle platform is unusable
+      previous_good: rollback may target an unverified or incompatible version
+      docker_bootstrap: Linux can recover while L2 data collection and L4 autonomy services remain unavailable
+    work_packages:
+      s0-wp0-design-freeze:
+        deliverables:
+          - pinned source manifest
+          - partition and storage budget
+          - bootloader slot contract
+          - compatible naming policy
+          - development and production signing role separation
+          - secure boot device identity storage and anti-rollback ADR
+          - bootloader firmware update exclusion redundancy and physical recovery policy
+          - per-machine boot adapter and storage-layout matrix
+      s0-wp1-yocto-rauc:
+        deliverables:
+          - packagegroup-my-autodrive-ota
+          - RAUC config recipe
+          - machine-specific system.conf
+          - development public keyring
+      s0-wp2-ab-layout:
+        deliverables:
+          - qemu A/B WIC
+          - rootfs A rootfs B and persistent data
+          - tested slot detection and previous-good behavior
+          - factory first-good initialization
+          - persistent pending bundle boot-attempt and activation record
+          - shared-data schema migration and rollback contract
+      s0-wp3-bundle:
+        deliverables:
+          - signed development RAUC bundle
+          - compatible and signature rejection tests
+      s0-wp4-boot-confirm:
+        deliverables:
+          - native ota-boot-confirm service
+          - mark-good mark-bad and timeout policy
+          - reboot recovery evidence
+          - native recovery and Docker-bootstrap supervisor independent of business containers
+          - two-level platform and business health contract
+      s0-wp5-docker-bootstrap:
+        deliverables:
+          - explicit Docker or Moby compatibility decision for existing services
+          - pinned Docker containerd and runc versions as applicable
+          - OCI runtime adapter contract
+          - persistent runtime data policy
+          - immutable startup manifest
+          - previous-good L2 or L4 image recovery source
+          - offline previous-good image availability without registry access
+          - storage and garbage-collection budget protecting previous-good
+          - controlled L2 and L4 deployment profiles combining product containers and ota
+      s0-wp6-verification:
+        deliverables:
+          - A to B and B to A tests
+          - power-loss and corrupt-target tests
+          - persistent-data preservation report
+          - Docker-runtime failure recovery test
+          - registry-offline previous-good recovery test
+          - data-schema migration rollback and disk-full tests
+          - boot-state corruption recovery test
+          - per-machine Stage 0 requalification evidence
+    gate:
+      - signed bundle installs only to the inactive slot
+      - a failed target slot returns to previous-good
+      - independent boot confirmation runs without business containers
+      - persistent data survives update and rollback
+      - secure boot identity and anti-rollback foundations cannot be bypassed in the product profile
+      - registry outage does not prevent local previous-good Docker recovery
+      - bootloader firmware is excluded or protected by a qualified redundant recovery design
+      - each hardware machine closes its own boot and rollback gate
+      - no terminal success occurs before post-boot commit
+
+  stage1-vehicle-update-control:
+    status: blocked-by-stage0
+    implementation: native aura-ota-agent evolved into a UCM facade
+    objective: trustworthy hawkBit-to-vehicle transaction and evidence loop
+    work_packages:
+      - make aura-ota-agent the only DDI poller and update transaction owner
+      - replace zota-cli direct execution with authenticated UCM IPC requests
+      - disable production run apply direct rollback and direct MCU flash commands
+      - rotate committed credentials and remove production plaintext defaults
+      - per-device DDI mTLS and same-origin link policy
+      - strict signed unified release manifest
+      - SQLite action journal and durable feedback outbox
+      - RAUC D-Bus adapter and post-reboot action resume
+      - vehicle preconditions and fail-closed consent
+      - complete software inventory and evidence correlation
+      - privilege separation and authenticated diagnostics
+    gate:
+      - killed agents resume deterministically
+      - offline feedback is eventually delivered
+      - missing trust configuration fails closed
+      - system success is reported only after committed
+
+  stage2-oci-applications:
+    status: blocked-by-stage1
+    objective: safe update and rollback of current Docker-based L2 and L4 services
+    common_controls:
+      - immutable image digest
+      - fail-closed image signature verification
+      - signed runtime manifest
+      - candidate active and previous states
+      - module-specific health and soak contracts
+      - previous-good retention across reboot
+      - resource capability device volume and network policy
+    l2_controls:
+      - close and checkpoint active recordings before switching
+      - preserve data and upload queues outside container lifecycle
+      - verify sensor timestamps writing and upload after activation
+    l4_controls:
+      - system CUDA TensorRT ROS and DDS compatibility matrix
+      - dependency graph for perception localization planning and control
+      - shadow validation with control output blocked
+      - independent Safety Gateway and MRM behavior
+    gate:
+      - L2 container rollback loses no recorded data
+      - L4 candidate output cannot bypass safety arbitration
+      - system and OCI incompatibility prevents activation
+      - Docker daemon failure is recoverable by native services
+
+  stage3-multi-ecu-l4-safety:
+    status: blocked-by-stage2
+    objective: whole-vehicle atomic update and deterministic safe-state behavior
+    work_packages:
+      - vehicle UCM master and ECU subordinate contracts
+      - production UDS DoIP and AURIX update implementations
+      - mcu-updater defaults to strict validation and accepts only signed UCM-authorized firmware
+      - page or image readback target-bank version reboot runtime and DTC confirmation
+      - explicit unknown-state reconciliation without unsafe programming retries
+      - safety MCU permission and recovery banks
+      - multi-ECU dependency and atomic activation groups
+      - L4 exit update mode and reactivation protocol
+      - independent PHM health proof and MRM integration
+      - SIL HIL and vehicle fault injection
+    gate:
+      - version mismatch prevents L4 activation
+      - safety MCU can veto update and reactivation
+      - any critical ECU failure leads to a deterministic safe state
+
+  stage4-production-operations:
+    status: blocked-by-stage3-for-l4
+    objective: production fleet SUMS cybersecurity supply-chain and regulatory evidence
+    work_packages:
+      - supported hawkBit baseline and upstream synchronization SLA
+      - HSM signing key rotation and revocation
+      - SBOM VEX provenance and immutable artifacts
+      - backend HA backup restore and ingress isolation
+      - rollout approval pause abort thresholds and emergency stop drills
+      - GB 44495 GB 44496 GB/T 47325 ISO 24089 admission and recall evidence
+    gate:
+      - release installation rollback and recall evidence are linked by release ID
+      - fleet-scale rollout and emergency-stop drills pass
+      - product-specific compliance gates close
+
+product_paths:
+  l2-data:
+    required: [stage0-trust-recovery, stage1-vehicle-update-control, stage2-oci-applications, stage4-production-operations]
+    note: stage3 is required only when updated components affect vehicle-control safety dependencies
+  l4-autonomy:
+    required: [stage0-trust-recovery, stage1-vehicle-update-control, stage2-oci-applications, stage3-multi-ecu-l4-safety, stage4-production-operations]
+
+recommended_next_actions:
+  - freeze the three-repository responsibility boundary and production command allowlist
+  - create the aura UCM local IPC contract and convert zota-cli status first
+  - make mcu-updater strict and authenticated by default before any remote MCU trial
+  - approve the Stage 0 partition bootloader and key-role ADRs
+  - pin the Scarthgap Jazzy and meta-rauc source revisions
+  - select the short-term Docker or Moby compatibility implementation and define the runtime adapter
+  - add the OTA packagegroup RAUC config and development public keyring recipes
+  - add the qemuarm64 A/B WIC and signed bundle recipe
+  - add the independent boot-confirm service
+  - parse locally and build the first OTA image on a remote builder
+  - start Stage 1 aura-ota-agent remediation only after the QEMU A/B contract works

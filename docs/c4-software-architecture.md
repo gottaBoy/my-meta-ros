@@ -518,26 +518,41 @@ sequenceDiagram
 sequenceDiagram
     participant CI
     participant Registry
-    participant OTACloud
+    participant OTACloud as Eclipse hawkBit Campaign
     participant UpdateMgr as Vehicle Update Manager
     participant RAUC
     participant AppMgr as Application Manager
+    participant Boot as Bootloader
+    participant Health as Health Supervisor
     participant Inventory
 
     CI->>Registry: signed system/app/model artifacts
     Registry->>OTACloud: release manifest and metadata
-    OTACloud->>UpdateMgr: assigned campaign
+    OTACloud->>UpdateMgr: assignment and signed release metadata
     UpdateMgr->>Inventory: compatibility and precondition check
     alt system update
         UpdateMgr->>RAUC: install signed A/B bundle
-        RAUC-->>UpdateMgr: slot and boot result
+        RAUC-->>UpdateMgr: inactive slot prepared
+        UpdateMgr-->>OTACloud: proceeding / rebooting
+        UpdateMgr->>Boot: controlled reboot
+        Boot-->>UpdateMgr: restart on target or fallback slot
+        UpdateMgr->>Health: post-boot functional confirmation
+        alt health passed
+            Health-->>UpdateMgr: commit permitted
+            UpdateMgr->>RAUC: mark-good
+        else boot or health failed
+            Health-->>UpdateMgr: rollback required
+            UpdateMgr->>RAUC: mark-bad / retain previous-good
+        end
     else application/model update
         UpdateMgr->>AppMgr: switch signed digest
         AppMgr-->>UpdateMgr: health and rollback result
     end
     UpdateMgr->>Inventory: update versions
-    UpdateMgr-->>OTACloud: installation and audit result
+    UpdateMgr-->>OTACloud: terminal result only after commit or rollback confirmation
 ```
+
+详细状态机、RAUC Slot、首启确认和 `aura-ota-agent` 改造方案见 `docs/rauc-ucm-ota-architecture.md`。
 
 ### 7.5 合规发布流程
 
@@ -646,16 +661,17 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    Sensors[USB/MIPI Camera<br/>CAN/GNSS/IMU] --> Edge[RPi 5 / Orin Nano / RB3 Gen 2]
-    Edge --> LocalDisk[NVMe / SSD]
-    Edge --> CloudGW[4G/5G/Wi-Fi/Ethernet]
+    Sensors[USB/MIPI Camera<br/>CAN/GNSS/IMU] --> DataPlane
+    DataPlane --> LocalDisk[NVMe / SSD]
+    Agent --> CloudGW[4G/5G/Wi-Fi/Ethernet]
     CloudGW --> DataCloud[Data Platform]
 
-    subgraph Edge
+    subgraph EdgeRuntime[RPi 5 / Orin Nano / RB3 Gen 2]
         Base[Yocto + ROS 2]
         DataPlane[L2 Data Plane]
         Connectivity[Connectivity Services]
         Agent[Upload/Quality Containers]
+        Base --> Connectivity --> DataPlane --> Agent
     end
 ```
 
@@ -663,17 +679,19 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Sensors[Camera/Radar/LiDAR/GNSS/IMU] --> HPC[Jetson AGX Orin HPC]
-    HPC --> MCU[Safety MCU<br/>AUTOSAR Classic / Safety RTOS]
+    Sensors[Camera/Radar/LiDAR/GNSS/IMU] --> AD
+    Safety --> MCU[Safety MCU<br/>AUTOSAR Classic / Safety RTOS]
     MCU --> Actuators[Brake/Steering/Powertrain]
-    HPC --> TBox[T-Box / Connectivity ECU]
+    Apps --> TBox[T-Box / Connectivity ECU]
     TBox --> Cloud[OEM Cloud]
 
-    subgraph HPC
+    subgraph HPCSystem[Jetson AGX Orin HPC]
         OS[Yocto + ROS 2]
         AD[Autoware / AD Stack]
         Safety[Arbiter / Safety Supervisor / MRM]
         Apps[Containers / EMOS / UI]
+        OS --> AD --> Safety
+        OS --> Apps
     end
 ```
 

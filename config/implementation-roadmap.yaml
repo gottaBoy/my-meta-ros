@@ -1,5 +1,5 @@
 schema: 1
-updated: "2026-08-08"
+updated: "2026-08-09"
 
 architecture_decisions:
   autosar_alignment: aligned-not-compliant
@@ -7,6 +7,9 @@ architecture_decisions:
   primary_release: scarthgap-jazzy
   legacy_release: kirkstone-humble
   first_demo: vehicle-data-spine
+  ota_stage_plan: config/ota-stage-plan.yaml
+  ota_service_integration: docs/vehicle-ota-service-integration-analysis.md
+  ota_service_runtime: docker-for-l2-and-l4-business-services
 
 stages:
   d0-host-build:
@@ -51,12 +54,22 @@ stages:
 
   d3-system-ota:
     status: pending
-    objective: signed A/B system update and rollback
+    objective: RAUC A/B system update with a minimal UCM facade and post-boot confirmation
     deliverables:
       - RAUC slot layout
       - signed bundle
-      - power-loss and rollback tests
+      - strict signed unified release manifest prototype
+      - persistent action journal and feedback outbox
+      - reboot recovery and independent health confirmation
+      - mark-good mark-bad and previous-good rollback
+      - power-loss duplicate-action offline-feedback and rollback tests
       - campaign metadata prototype
+      - Stage 0 Docker runtime bootstrap and previous-good application recovery source
+    exit_criteria:
+      - no terminal success is sent before post-boot commit
+      - a killed agent resumes the same action deterministically
+      - a failed target slot returns to the previous-good slot
+      - hawkBit feedback is eventually delivered after network recovery
 
   d4-l2-hardware:
     status: pending
@@ -91,7 +104,7 @@ stages:
     status: pending
     objective: multi-BSP production release gates
     deliverables:
-      - secure and measured boot
+      - production qualification of the Stage 0 secure and measured boot design
       - device identity and key lifecycle
       - SROS2 and mandatory access control
       - Uptane-equivalent update security
